@@ -28,14 +28,14 @@ class HotSpotFetcher:
     def __init__(self):
         self.session = requests.Session()
         self.session.headers.update({
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.0"
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
         })
 
     def fetch_weibo_hot(self) -> List[Dict]:
         """抓取微博热搜"""
         try:
             url = "https://weibo.com/ajax/side/hotSearch"
-            resp = self.session.get(url, timeout=10)
+            resp = self.session.get(url, timeout=10, headers={"Referer": "https://weibo.com/"})
             data = resp.json()
             items = []
             for item in data.get("data", {}).get("realtime", [])[:50]:
@@ -56,8 +56,8 @@ class HotSpotFetcher:
     def fetch_zhihu_hot(self) -> List[Dict]:
         """抓取知乎热榜"""
         try:
-            url = "https://www.zhihu.com/api/v3/feed/topstory/hot-lists/total"
-            resp = self.session.get(url, timeout=10)
+            url = "https://api.zhihu.com/topstory/hot-lists/total"
+            resp = self.session.get(url, timeout=10, headers={"Referer": "https://www.zhihu.com/hot"})
             data = resp.json()
             items = []
             for item in data.get("data", [])[:50]:

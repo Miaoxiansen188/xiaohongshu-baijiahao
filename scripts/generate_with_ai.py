@@ -43,9 +43,14 @@ def call_claude(prompt: str, max_tokens: int = 4000) -> str:
         response = client.messages.create(
             model="claude-opus-4-7",
             max_tokens=max_tokens,
-            messages=[{"role": "user", "content": prompt}]
+            messages=[{"role": "user", "content": prompt}],
+            thinking={"type": "disabled"},
         )
-        return response.content[0].text
+        # response.content may contain ThinkingBlock, TextBlock etc.
+        for block in response.content:
+            if block.type == "text":
+                return block.text
+        return ""
     except Exception as e:
         print(f"API 调用失败: {e}")
         return f"[生成失败: {e}]"
